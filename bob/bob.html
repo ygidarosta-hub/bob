@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>3D Physics Lab - Drone Pendulum | Silver Bob</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+        }
+        
+        .controls-panel {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(20, 25, 35, 0.88);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 18px 24px;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            font-weight: 500;
+            z-index: 20;
+            pointer-events: auto;
+            font-size: 14px;
+            min-width: 240px;
+        }
+        
+        .controls-panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.2rem;
+            border-left: 3px solid #ffaa44;
+            padding-left: 10px;
+        }
+        
+        .control-group {
+            margin-bottom: 14px;
+        }
+        
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            background: #3a4455;
+            height: 3px;
+            border-radius: 5px;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffaa44;
+            cursor: pointer;
+        }
+        
+        .value-display {
+            background: rgba(0,0,0,0.5);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+        
+        button {
+            background: #ffaa44;
+            border: none;
+            color: #1e2a32;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+        
+        button:hover {
+            background: #ffcc66;
+            transform: scale(0.98);
+        }
+        
+        .toggle-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider-round {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        
+        .slider-round:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider-round {
+            background-color: #ffaa44;
+        }
+        
+        input:checked + .slider-round:before {
+            transform: translateX(20px);
+        }
+        
+        .status-text {
+            font-size: 0.72rem;
+            text-align: center;
+            margin-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 8px;
+            color: #ddd;
+        }
+        
+        .lab-guide-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 280px;
+            background: rgba(10, 15, 25, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 16px 18px;
+            color: #f0f0f0;
+            border: 1px solid rgba(255,180,80,0.3);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 20;
+            pointer-events: auto;
+            font-size: 13px;
+            font-family: 'Segoe UI', monospace;
+        }
+        
+        .lab-guide-panel h4 {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            color: #ffaa44;
+            border-bottom: 1px solid #ffaa44;
+            display: inline-block;
+        }
+        
+        .guide-section {
+            margin-top: 12px;
+        }
+        
+        .guide-section p {
+            margin: 6px 0;
+            line-height: 1.4;
+            font-size: 0.8rem;
+        }
+        
+        .data-recording {
+            background: rgba(0,0,0,0.5);
+            border-radius: 14px;
+            padding: 10px;
+            margin-top: 14px;
+            border-left: 3px solid #ffaa44;
+        }
+        
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            margin: 6px 0;
+            font-family: monospace;
+        }
+        
+        .data-row span:first-child {
+            color: #aaa;
+        }
+        
+        .data-row span:last-child {
+            color: #ffaa66;
+            font-weight: bold;
+        }
+        
+        .record-btn {
+            background: #2a3a55;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            padding: 6px;
+            color: white;
+        }
+        
+        .record-btn:hover {
+            background: #3e5a7c;
+        }
+        
+        .observation-list {
+            max-height: 140px;
+            overflow-y: auto;
+            font-size: 0.7rem;
+            background: #00000055;
+            border-radius: 10px;
+            padding: 6px;
+            margin-top: 8px;
+        }
+        
+        .observation-item {
+            border-bottom: 1px solid #333;
+            padding: 4px 0;
+            font-family: monospace;
+        }
+        
+        .clear-btn {
+            background: #5a3a3a;
+            margin-top: 4px;
+        }
+        
+        .drone-instructions {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            color: #ffaa44;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 25;
+            pointer-events: none;
+            text-align: center;
+            border: 1px solid #ffaa44;
+        }
+        
+        @media (max-width: 700px) {
+            .lab-guide-panel { width: 250px; padding: 12px; top: 10px; right: 10px; }
+            .controls-panel { padding: 12px 18px; min-width: 180px; }
+            .drone-instructions { font-size: 8px; padding: 5px 10px; }
+        }
+        .stopwatch-panel button {
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.stopwatch-panel button:hover {
+    transform: scale(1.02);
+    opacity: 0.9;
+}
+
+.lap-item {
+    border-bottom: 1px solid #333;
+    padding: 4px 0;
+    font-family: monospace;
+    font-size: 10px;
+}
+    </style>
+</head>
+<body>
+    <div class="controls-panel">
+        <h3>⚡ PENDULUM LAB</h3>
+        <div class="control-group">
+            <label>📏 Length: <span id="lengthVal" class="value-display">2.30 m</span></label>
+            <input type="range" id="lengthSlider" min="1.0" max="4.0" step="0.01" value="2.3">
+        </div>
+        <div class="control-group">
+            <label>🌍 Gravity: <span id="gravityVal" class="value-display">9.81 m/s²</span></label>
+            <input type="range" id="gravitySlider" min="2" max="20" step="0.1" value="9.81">
+        </div>
+        <div class="toggle-group">
+            <span>🌀 Damping (Air resistance)</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="dampingToggle" checked>
+                <span class="slider-round"></span>
+            </label>
+        </div>
+        <button id="resetBtn">⟳ Reset Pendulum</button>
+        <div class="status-text">
+            ✋ Drag the silver bob → release<br>🚁 DRONE MODE: Click + WASD + Q/E + Mouse
+        </div>
+    </div>
+
+    <!-- Stopwatch Panel -->
+<div class="stopwatch-panel" style="position: fixed; top: 20px; left: 20px; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); border-radius: 20px; padding: 15px 20px; color: white; border: 1px solid #ffaa44; z-index: 20; font-family: monospace; min-width: 200px; pointer-events: auto;">
+    <h4 style="margin: 0 0 10px 0; color: #ffaa44;">⏱️ STOPWATCH</h4>
+    <div style="font-size: 2rem; font-weight: bold; text-align: center; font-family: monospace; letter-spacing: 3px;" id="stopwatchDisplay">0.00 s</div>
+    <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <button id="startStopBtn" style="background: #2d6a4f; flex: 1;">▶ START</button>
+        <button id="lapResetBtn" style="background: #8b3a3a; flex: 1;">⟳ RESET</button>
+    </div>
+    <div style="margin-top: 10px;">
+        <button id="recordLapBtn" style="background: #4a7db5; width: 100%; margin-bottom: 5px;">📝 RECORD LAP</button>
+        <div id="lapsList" style="max-height: 120px; overflow-y: auto; font-size: 11px; margin-top: 8px; background: rgba(0,0,0,0.5); border-radius: 8px; padding: 5px;">
+            <div style="color: #aaa; text-align: center;">Laps will appear here</div>
+        </div>
+    </div>
+    <div style="margin-top: 10px; font-size: 10px; text-align: center; color: #aaa;">
+        ⏱️ Time 10 oscillations for accurate period
+    </div>
+</div>
+    <div class="lab-guide-panel">
+        <h4>📖 PENDULUM EXPERIMENT</h4>
+        <div class="guide-section">
+            <p><strong>🎯 Aim:</strong> Investigate how <strong>length</strong> and <strong>gravity</strong> affect pendulum period.</p>
+            <p><strong>🔬 What to Expect:</strong> Longer length → slower swings. Higher gravity → faster swings.</p>
+            <p><strong>📝 How to Record Data:</strong> Adjust sliders, click "Record Snapshot".</p>
+        </div>
+        
+        <div class="data-recording">
+            <div class="data-row">
+                <span>📏 Current Length:</span>
+                <span id="dataLength">2.30 m</span>
+            </div>
+            <div class="data-row">
+                <span>🌍 Gravity:</span>
+                <span id="dataGravity">9.81 m/s²</span>
+            </div>
+            <div class="data-row">
+                <span>⏱️ Est. Period:</span>
+                <span id="dataPeriod">-- s</span>
+            </div>
+            <div class="data-row">
+                <span>🌀 Damping:</span>
+                <span id="dataDamping">ON</span>
+            </div>
+            <button id="recordBtn" class="record-btn">📸 RECORD SNAPSHOT</button>
+            <div class="observation-list" id="observationList">
+                <div style="color:#aaa; text-align:center;">No data yet. Click record.</div>
+            </div>
+            <button id="clearDataBtn" class="record-btn clear-btn" style="background:#4a2a2a;">🗑️ Clear Data</button>
+        </div>
+    </div>
+
+    <div class="drone-instructions">
+        🚁 DRONE MODE • <span>CLICK</span> to lock • <span>WASD</span> Move • <span>Q/E</span> Up/Down • <span>Mouse</span> Look • <span>1</span> Unlock
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050b1a);
+        scene.fog = new THREE.FogExp2(0x050b1a, 0.008);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 4, 8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        const controls = new PointerLockControls(camera, document.body);
+        
+        let moveForward = false, moveBack = false, moveLeft = false, moveRight = false, moveUp = false, moveDown = false;
+        let moveSpeed = 5.0;
+        
+        const roomBounds = { xMin: -12, xMax: 12, yMin: 0.4, yMax: 10, zMin: -12, zMax: 12 };
+        
+        function onKeyDown(e) {
+            switch(e.code) {
+                case 'KeyW': moveForward = true; break;
+                case 'KeyS': moveBack = true; break;
+                case 'KeyA': moveLeft = true; break;
+                case 'KeyD': moveRight = true; break;
+                case 'KeyQ': moveUp = true; break;
+                case 'KeyE': moveDown = true; break;
+                case 'Digit1': controls.isLocked ? controls.unlock() : controls.lock(); e.preventDefault(); break;
+            }
+        }
+        
+        function onKeyUp(e) {
+            switch(e.code) {
+                case 'KeyW': moveForward = false; break;
+                case 'KeyS': moveBack = false; break;
+                case 'KeyA': moveLeft = false; break;
+                case 'KeyD': moveRight = false; break;
+                case 'KeyQ': moveUp = false; break;
+                case 'KeyE': moveDown = false; break;
+            }
+        }
+        
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('keyup', onKeyUp);
+        renderer.domElement.addEventListener('click', () => controls.lock());
+        
+        function updateDroneMovement(dt) {
+            if (!controls.isLocked) return;
+            const speed = moveSpeed * dt;
+            const dir = controls.getDirection(new THREE.Vector3());
+            const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0,1,0)).normalize();
+            let delta = new THREE.Vector3(0,0,0);
+            if (moveForward) delta.add(dir);
+            if (moveBack) delta.sub(dir);
+            if (moveRight) delta.add(right);
+            if (moveLeft) delta.sub(right);
+            if (moveUp) delta.y += 1;
+            if (moveDown) delta.y -= 1;
+            if (delta.length() > 0) delta.normalize();
+            delta.multiplyScalar(speed);
+            let newPos = controls.getObject().position.clone().add(delta);
+            newPos.x = Math.max(roomBounds.xMin, Math.min(roomBounds.xMax, newPos.x));
+            newPos.y = Math.max(roomBounds.yMin, Math.min(roomBounds.yMax, newPos.y));
+            newPos.z = Math.max(roomBounds.zMin, Math.min(roomBounds.zMax, newPos.z));
+            controls.getObject().position.copy(newPos);
+        }
+        
+        // Room
+        const roomSize = 25.0, roomHeight = 12.0;
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x141c2c, roughness: 0.55 });
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1f2a, roughness: 0.65 });
+        
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, roomSize), floorMat);
+        floor.rotation.x = -Math.PI/2;
+        floor.position.y = -0.25;
+        floor.receiveShadow = true;
+        scene.add(floor);
+        
+       const gridHelper = new THREE.GridHelper(roomSize, 40, 0x88aaff, 0x336699);
+        gridHelper.position.y = -0.22;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.4;
+        scene.add(gridHelper);
+        
+        // Walls
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(roomSize, roomHeight, 0.35), wallMat);
+        backWall.position.set(0, roomHeight/2 - 0.1, -roomSize/2);
+        backWall.receiveShadow = true;
+        scene.add(backWall);
+        
+        const frontWall = new THREE.Mesh(new THREE.BoxGeometry(roomSize, roomHeight, 0.35), wallMat);
+        frontWall.position.set(0, roomHeight/2 - 0.1, roomSize/2);
+        frontWall.receiveShadow = true;
+        scene.add(frontWall);
+        
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, roomHeight, roomSize), wallMat);
+        leftWall.position.set(-roomSize/2, roomHeight/2 - 0.1, 0);
+        leftWall.receiveShadow = true;
+        scene.add(leftWall);
+        
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, roomHeight, roomSize), wallMat);
+        rightWall.position.set(roomSize/2, roomHeight/2 - 0.1, 0);
+        rightWall.receiveShadow = true;
+        scene.add(rightWall);
+        
+        // Table
+      // IMPORTED LAB TABLE - 3D Model
+let labTable = null;
+const tableLoader = new GLTFLoader();
+tableLoader.load('models/lab_table.glb',
+    (gltf) => {
+        labTable = gltf.scene;
+        labTable.scale.set(8, 10, 7.8);
+        labTable.position.set(0, -0.3, 0);
+        
+        // FIX: Enable shadows on ALL parts of the table
+        labTable.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        
+        scene.add(labTable);
+        console.log('✅ Lab table loaded with shadows');
+    },
+    undefined,
+    (error) => {
+        console.log('❌ Table model not found, using fallback');
+        // FALLBACK: Your original table code here
+        const tableGroup = new THREE.Group();
+        const tableTop = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 2.8), new THREE.MeshStandardMaterial({ color: 0x9b6e4a, roughness: 0.7 }));
+        tableTop.position.set(0, 1.55, 0);
+        tableTop.castShadow = true;
+        tableTop.receiveShadow = true;
+        tableGroup.add(tableTop);
+        const legMat = new THREE.MeshStandardMaterial({ color: 0xaa7c4a });
+        [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]].forEach(([x, z]) => {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.75, 0.22), legMat);
+            leg.position.set(x, -0.25 + 1.75/2, z);
+            leg.castShadow = true;
+            leg.receiveShadow = true;
+            tableGroup.add(leg);
+        });
+        tableGroup.position.set(0, 0, 0.55);
+        tableGroup.castShadow = true;
+        tableGroup.receiveShadow = true;
+        scene.add(tableGroup);
+    }
+);
+        
+        // Metal stand
+      // IMPORTED LAB STAND - 3D Model
+let labStand = null;
+const standLoader = new GLTFLoader();
+standLoader.load('models/lab_stand.glb',
+    (gltf) => {
+        labStand = gltf.scene;
+        labStand.scale.set(0.1, 0.2, 0.1);
+        labStand.rotation.y = Math.PI;  // Turn 180 degrees
+        labStand.position.set(0, 3.7, 0.55);
+        
+        // FIX: Enable shadows on ALL parts of the stand
+        labStand.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        
+        scene.add(labStand);
+        console.log('✅ Lab stand loaded on table with shadows');
+    },
+    undefined,
+    (error) => {
+        console.log('❌ Stand model not found, using fallback');
+        // Fallback stand with shadows
+        const standGroup = new THREE.Group();
+        const metalMat = new THREE.MeshStandardMaterial({ color: 0xccbbaa, metalness: 0.85, roughness: 0.25 });
+        const basePlate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 1.1), metalMat);
+        basePlate.position.set(0, 1.05, 0);
+        basePlate.castShadow = true;
+        basePlate.receiveShadow = true;
+        standGroup.add(basePlate);
+        
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 3.4, 8), metalMat);
+        pole.position.set(0, 2.29, 0);
+        pole.castShadow = true;
+        pole.receiveShadow = true;
+        standGroup.add(pole);
+        
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.09, 0.14), metalMat);
+        arm.position.set(0.7, 3.9, 0);
+        arm.castShadow = true;
+        arm.receiveShadow = true;
+        standGroup.add(arm);
+        
+        const pivotCap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffaa77, metalness: 0.9 }));
+        pivotCap.position.set(1.25, 3.9, 0);
+        pivotCap.castShadow = true;
+        pivotCap.receiveShadow = true;
+        standGroup.add(pivotCap);
+        
+        standGroup.position.set(0, 0.64, 0.55);
+        standGroup.castShadow = true;
+        standGroup.receiveShadow = true;
+        scene.add(standGroup);
+    }
+);
+        
+        // PIVOT POSITION - matches the arm end perfectly
+     const pivotWorldPos = new THREE.Vector3(0.5, 10.5, 0.55);  // Dropped to 9.88       
+        
+        // SILVER BOB - smaller and shiny
+        const bobMat = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, metalness: 0.95, roughness: 0.15, emissive: 0x222222 });
+        const bobGeometry = new THREE.SphereGeometry(0.22, 72, 72);
+        const bob = new THREE.Mesh(bobGeometry, bobMat);
+        bob.castShadow = true;
+        bob.receiveShadow = true;
+        scene.add(bob);
+        
+        // THINNER STRING
+        const stringMat = new THREE.MeshStandardMaterial({ color: 0xccccaa, metalness: 0.4 });
+        const stringCylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 6), stringMat);
+        stringCylinder.castShadow = true;
+        scene.add(stringCylinder);
+        
+        const pivotGlow = new THREE.PointLight(0xffaa66, 0.55, 1.8);
+        pivotGlow.position.copy(pivotWorldPos);
+        scene.add(pivotGlow);
+        
+       // Add small connector spheres to hide any gaps
+const topConnector = new THREE.Mesh(new THREE.SphereGeometry(0.035, 26, 16), new THREE.MeshStandardMaterial({ color: 0xddbb88, metalness: 0.7 }));
+topConnector.position.y += 0.05;  // ← ADD THIS LINE - raises it up
+scene.add(topConnector);
+
+const bottomConnector = new THREE.Mesh(new THREE.SphereGeometry(0.035, 26, 16), new THREE.MeshStandardMaterial({ color: 0xddbb88, metalness: 0.7 }));
+scene.add(bottomConnector);
+        // Physics
+        let angle = 0.0, angularVel = 0.0;
+        let gravity = 9.81, length = 2.30;
+        let dampingEnabled = true, dampingCoeff = 0.008;
+        let isDragging = false;
+
+        // Shaky string variables
+let stringOffset = 0;
+let stringVelocity = 0;
+let stringWobbleX = 0, stringWobbleZ = 0;
+let stringWobbleVelX = 0, stringWobbleVelZ = 0;
+
+// Hand model variables
+let handModel = null;
+let isDroneMode = false;
+        
+     // PERFECT STRING ATTACHMENT - no gaps
+function updateBobPositionFromAngle() {
+    // Swing in Z direction (away from pole)
+    const zOffset = -length * Math.sin(angle);
+    const xOffset = 0;
+    const yOffset = -length * Math.cos(angle);
+    
+    const bobPos = new THREE.Vector3(
+        pivotWorldPos.x + xOffset,
+        pivotWorldPos.y + yOffset,
+        pivotWorldPos.z + zOffset
+    );
+    bob.position.copy(bobPos);
+    
+    // Calculate shake intensity based on pendulum speed
+    const speed = Math.abs(angularVel);
+    const shakeIntensity = Math.min(speed * 1.5, 0.15);
+    
+    // Add random + velocity-based wobble
+    const randomShakeX = (Math.sin(Date.now() * 45) * 0.6 + Math.sin(Date.now() * 31) * 0.4) * shakeIntensity;
+    const randomShakeZ = (Math.cos(Date.now() * 38) * 0.6 + Math.sin(Date.now() * 52) * 0.4) * shakeIntensity;
+    
+    // Inertia for smooth wobble
+    stringWobbleVelX += (randomShakeX - stringWobbleX) * 0.15;
+    stringWobbleVelZ += (randomShakeZ - stringWobbleZ) * 0.15;
+    stringWobbleVelX *= 0.92;
+    stringWobbleVelZ *= 0.92;
+    stringWobbleX += stringWobbleVelX;
+    stringWobbleZ += stringWobbleVelZ;
+    
+    // REMOVED topConnector - only keep bottom connector for bob
+    if (bottomConnector) bottomConnector.position.copy(bobPos);
+    
+    // String connects DIRECTLY to pivot (no connector in between)
+    const start = pivotWorldPos;
+    const end = bobPos;
+    const direction = new THREE.Vector3().subVectors(end, start);
+    const distance = direction.length();
+    const dirNorm = direction.clone().normalize();
+    
+    // String goes exactly from pivot to bob
+    const extendedStart = start.clone();  // Starts exactly at pivot
+    const extendedEnd = end.clone();
+    const extendedDistance = extendedStart.distanceTo(extendedEnd);
+    const extendedDir = new THREE.Vector3().subVectors(extendedEnd, extendedStart).normalize();
+    
+    if (extendedDistance > 0.01) {
+        // Midpoint with wobble offset
+        const midpoint = extendedStart.clone().add(extendedEnd).multiplyScalar(0.5);
+        midpoint.x += stringWobbleX * 0.1;
+        midpoint.z += stringWobbleZ * 0.1;
+        
+        stringCylinder.position.copy(midpoint);
+        
+        // Slight stretching effect based on speed
+        const stretch = 1 + Math.abs(angularVel) * 0.05;
+        stringCylinder.scale.set(1, extendedDistance * stretch, 1);
+        
+        // Slight rotation wobble
+        const wobbledDir = extendedDir.clone();
+        wobbledDir.x += stringWobbleX * 0.08;
+        wobbledDir.z += stringWobbleZ * 0.08;
+        wobbledDir.normalize();
+        
+        const quat = new THREE.Quaternion().setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            wobbledDir
+        );
+        stringCylinder.quaternion.copy(quat);
+    }
+}
+
+// Load 3D hand model - replace 'models/hand.glb' with your file path
+const handLoader = new GLTFLoader();
+handLoader.load('models/hand.glb',  // ← CHANGE THIS TO YOUR MODEL PATH
+    (gltf) => {
+        handModel = gltf.scene;
+        handModel.scale.set(0.0075, 0.0075, 0.0075);
+        scene.add(handModel);
+        console.log('Hand model loaded - appears as cursor');
+    },
+    undefined,
+    (error) => {
+        console.log('Hand model not found, creating simple hand');
+        // Create simple hand as fallback
+        const handGroup = new THREE.Group();
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffccaa }));
+        handGroup.add(palm);
+        handModel = handGroup;
+        scene.add(handModel);
+    }
+);
+        
+        function updatePhysics(dt) {
+            if (dt > 0.03) dt = 0.03;
+            if (isDragging) return;
+            const alpha = -(gravity / length) * Math.sin(angle);
+            let damping = 0;
+            if (dampingEnabled) damping = dampingCoeff * angularVel;
+            angularVel += (alpha - damping) * dt;
+            angle += angularVel * dt;
+            if (dampingEnabled && Math.abs(angularVel) < 0.002 && Math.abs(angle) < 0.008) {
+                angularVel = 0; angle = 0;
+            }
+            updateBobPositionFromAngle();
+        }
+        
+        function resetPendulum() { angle = 0; angularVel = 0; updateBobPositionFromAngle(); isDragging = false; }
+        
+        // IMPROVED DRAG INTERACTION - precise cursor control
+        const raycaster = new THREE.Raycaster();
+        const dragPlane = new THREE.Plane();
+        let dragOffset = new THREE.Vector3();
+        let dragging = false;
+        
+        function getMousePosition(event, rect) {
+            return new THREE.Vector2(
+                ((event.clientX - rect.left) / rect.width) * 2 - 1,
+                -((event.clientY - rect.top) / rect.height) * 2 + 1
+            );
+        }
+        
+        function onPointerDown(event) {
+            if (event.target.closest('.controls-panel') || event.target.closest('.lab-guide-panel')) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            const mouse = getMousePosition(event, rect);
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(bob);
+            if (intersects.length) {
+                dragging = true;
+                isDragging = true;
+                angularVel = 0;
+                const bobPos = bob.position.clone();
+                // Create drag plane perpendicular to camera view
+                const cameraDirection = camera.getWorldDirection(new THREE.Vector3());
+                const up = new THREE.Vector3(0, 1, 0);
+                const planeNormal = new THREE.Vector3().crossVectors(cameraDirection, up).normalize();
+                dragPlane.setFromNormalAndCoplanarPoint(planeNormal, bobPos);
+                
+                const intersectionPoint = new THREE.Vector3();
+                if (raycaster.ray.intersectPlane(dragPlane, intersectionPoint)) {
+                    dragOffset.copy(bobPos).sub(intersectionPoint);
+                }
+                document.body.style.cursor = 'grabbing';
+                event.preventDefault();
+            }
+        }
+        
+        function onPointerMove(event) {
+            if (!dragging) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            const mouse = getMousePosition(event, rect);
+            raycaster.setFromCamera(mouse, camera);
+            const intersectionPoint = new THREE.Vector3();
+            
+            if (raycaster.ray.intersectPlane(dragPlane, intersectionPoint)) {
+                let targetBobPos = intersectionPoint.clone().add(dragOffset);
+                const rVec = new THREE.Vector3().subVectors(targetBobPos, pivotWorldPos);
+                const currentLength = rVec.length();
+                
+                if (currentLength > 0.01) {
+                    // Constrain to pendulum length
+                    const constrainedVec = rVec.clone().normalize().multiplyScalar(length);
+                    const newBobPos = pivotWorldPos.clone().add(constrainedVec);
+                    bob.position.copy(newBobPos);
+                    
+                    // Calculate angle from position
+                    const dx = newBobPos.x - pivotWorldPos.x;
+                    const dy = newBobPos.y - pivotWorldPos.y;
+                    const dz = newBobPos.z - pivotWorldPos.z;
+                    let rawAngle = Math.atan2(dz, -dy);
+                    rawAngle = Math.min(Math.max(rawAngle, -Math.PI * 0.85), Math.PI * 0.85);
+                    angle = rawAngle;
+                    angularVel = 0;
+                    
+                    // Update string and connectors
+                    topConnector.position.copy(pivotWorldPos);
+                    bottomConnector.position.copy(newBobPos);
+                    
+                    const direction = new THREE.Vector3().subVectors(newBobPos, pivotWorldPos);
+                    const distance = direction.length();
+                    const midpoint = pivotWorldPos.clone().add(newBobPos).multiplyScalar(0.5);
+                    stringCylinder.position.copy(midpoint);
+                    stringCylinder.scale.set(1, distance, 1);
+                    const quat = new THREE.Quaternion().setFromUnitVectors(
+                        new THREE.Vector3(0, 1, 0),
+                        direction.clone().normalize()
+                    );
+                    stringCylinder.quaternion.copy(quat);
+                }
+            }
+        }
+        
+        function onPointerUp() {
+            if (dragging) {
+                dragging = false;
+                isDragging = false;
+                // Final angle sync
+                const dx = bob.position.x - pivotWorldPos.x;
+                const dy = bob.position.y - pivotWorldPos.y;
+                const dz = bob.position.z - pivotWorldPos.z;
+                angle = Math.min(Math.max(Math.atan2(dz, -dy), -Math.PI * 0.85), Math.PI * 0.85);
+                angularVel = 0;
+                updateBobPositionFromAngle();
+                document.body.style.cursor = 'default';
+            }
+        }
+        
+        window.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        // --- STOPWATCH FUNCTIONALITY ---
+let stopwatchTime = 0;
+let stopwatchRunning = false;
+let stopwatchInterval = null;
+let laps = [];
+
+const stopwatchDisplay = document.getElementById('stopwatchDisplay');
+const startStopBtn = document.getElementById('startStopBtn');
+const lapResetBtn = document.getElementById('lapResetBtn');
+const recordLapBtn = document.getElementById('recordLapBtn');
+const lapsList = document.getElementById('lapsList');
+
+function formatStopwatchTime(seconds) {
+    return seconds.toFixed(2) + ' s';
+}
+
+function updateStopwatchDisplay() {
+    stopwatchDisplay.textContent = formatStopwatchTime(stopwatchTime);
+}
+
+function startStopwatch() {
+    if (stopwatchInterval) clearInterval(stopwatchInterval);
+    stopwatchRunning = true;
+    startStopBtn.textContent = '⏸ PAUSE';
+    startStopBtn.style.background = '#8b5a2a';
+    const startTime = performance.now() - stopwatchTime * 1000;
+    stopwatchInterval = setInterval(() => {
+        if (stopwatchRunning) {
+            stopwatchTime = (performance.now() - startTime) / 1000;
+            updateStopwatchDisplay();
+        }
+    }, 10);
+}
+
+function pauseStopwatch() {
+    stopwatchRunning = false;
+    if (stopwatchInterval) {
+        clearInterval(stopwatchInterval);
+        stopwatchInterval = null;
+    }
+    startStopBtn.textContent = '▶ START';
+    startStopBtn.style.background = '#2d6a4f';
+}
+
+function resetStopwatch() {
+    pauseStopwatch();
+    stopwatchTime = 0;
+    updateStopwatchDisplay();
+}
+
+function recordLap() {
+    const lapTime = stopwatchTime;
+    laps.unshift({
+        time: lapTime,
+        timestamp: new Date().toLocaleTimeString()
+    });
+    updateLapsDisplay();
+}
+
+function updateLapsDisplay() {
+    if (laps.length === 0) {
+        lapsList.innerHTML = '<div style="color: #aaa; text-align: center;">Laps will appear here</div>';
+        return;
+    }
+    let html = '';
+    laps.forEach((lap, index) => {
+        html += `<div class="lap-item">
+                    🏁 Lap ${laps.length - index}: ${formatStopwatchTime(lap.time)} 
+                    <span style="color:#aaa; font-size:9px;">(${lap.timestamp})</span>
+                 </div>`;
+    });
+    lapsList.innerHTML = html;
+}
+
+function clearLaps() {
+    laps = [];
+    updateLapsDisplay();
+}
+
+startStopBtn.addEventListener('click', () => {
+    if (stopwatchRunning) {
+        pauseStopwatch();
+    } else {
+        startStopwatch();
+    }
+});
+
+lapResetBtn.addEventListener('click', () => {
+    resetStopwatch();
+    clearLaps();
+});
+
+recordLapBtn.addEventListener('click', () => {
+    if (stopwatchTime > 0) {
+        recordLap();
+    } else {
+        // Show temporary message
+        const msg = document.createElement('div');
+        msg.textContent = '⏱️ Start the stopwatch first!';
+        msg.style.position = 'fixed';
+        msg.style.bottom = '100px';
+        msg.style.left = '50%';
+        msg.style.transform = 'translateX(-50%)';
+        msg.style.background = '#8b3a3a';
+        msg.style.color = 'white';
+        msg.style.padding = '8px 16px';
+        msg.style.borderRadius = '20px';
+        msg.style.fontSize = '12px';
+        msg.style.zIndex = '100';
+        document.body.appendChild(msg);
+        setTimeout(() => msg.remove(), 2000);
+    }
+});
+
+// Hand follows mouse like a cursor
+function updateHandCursor(event) {
+    if (!handModel) return;
+    
+    // Hide hand in drone mode
+    if (controls.isLocked) {
+        handModel.visible = false;
+        return;
+    }
+    handModel.visible = true;
+    
+    const mouse = new THREE.Vector2();
+    mouse.x = (event.clientX / renderer.domElement.clientWidth) * 2 - 1;
+    mouse.y = -(event.clientY / renderer.domElement.clientHeight) * 2 + 1;
+    
+    const handRaycaster = new THREE.Raycaster();
+    handRaycaster.setFromCamera(mouse, camera);
+    
+    // Position hand at fixed distance from camera (cursor style)
+    const direction = handRaycaster.ray.direction.clone().normalize();
+    const handPos = camera.position.clone().add(direction.multiplyScalar(1.2));
+    handModel.position.copy(handPos);
+    
+    // Make hand face camera
+    handModel.lookAt(camera.position);
+}
+window.addEventListener('mousemove', updateHandCursor);
+        
+        // UI Elements
+        const lengthSlider = document.getElementById('lengthSlider');
+        const lengthVal = document.getElementById('lengthVal');
+        const gravitySlider = document.getElementById('gravitySlider');
+        const gravityVal = document.getElementById('gravityVal');
+        const dampingToggle = document.getElementById('dampingToggle');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        lengthSlider.addEventListener('input', (e) => { length = parseFloat(e.target.value); lengthVal.innerText = length.toFixed(2) + " m"; updateBobPositionFromAngle(); updateDataDisplay(); });
+        gravitySlider.addEventListener('input', (e) => { gravity = parseFloat(e.target.value); gravityVal.innerText = gravity.toFixed(2) + " m/s²"; updateDataDisplay(); });
+        dampingToggle.addEventListener('change', (e) => { dampingEnabled = e.target.checked; updateDataDisplay(); });
+        resetBtn.addEventListener('click', () => resetPendulum());
+        
+        // Data logging
+        const dataLengthSpan = document.getElementById('dataLength');
+        const dataGravitySpan = document.getElementById('dataGravity');
+        const dataPeriodSpan = document.getElementById('dataPeriod');
+        const dataDampingSpan = document.getElementById('dataDamping');
+        const recordBtn = document.getElementById('recordBtn');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+        const observationListDiv = document.getElementById('observationList');
+        
+        function computePeriod() { return 2 * Math.PI * Math.sqrt(length / gravity); }
+        
+        function updateDataDisplay() {
+            dataLengthSpan.innerText = length.toFixed(2) + " m";
+            dataGravitySpan.innerText = gravity.toFixed(2) + " m/s²";
+            dataPeriodSpan.innerText = computePeriod().toFixed(3) + " s";
+            dataDampingSpan.innerText = dampingEnabled ? "ON" : "OFF";
+        }
+        
+        let observations = [];
+        
+        function addObservation() {
+            observations.unshift({
+                time: new Date().toLocaleTimeString(),
+                length: length.toFixed(2),
+                gravity: gravity.toFixed(2),
+                period: computePeriod().toFixed(3),
+                damping: dampingEnabled ? "Yes" : "No"
+            });
+            if (observations.length === 0) {
+                observationListDiv.innerHTML = '<div style="color:#aaa; text-align:center;">No data yet. Click record.</div>';
+            } else {
+                observationListDiv.innerHTML = observations.map(obs => 
+                    `<div class="observation-item">⏱️ ${obs.time} | L: ${obs.length}m | g: ${obs.gravity} | T ≈ ${obs.period}s | Damp: ${obs.damping}</div>`
+                ).join('');
+            }
+        }
+        
+        function clearData() { observations = []; observationListDiv.innerHTML = '<div style="color:#aaa; text-align:center;">No data yet. Click record.</div>'; }
+        
+        recordBtn.addEventListener('click', addObservation);
+        clearDataBtn.addEventListener('click', clearData);
+        
+        // Lighting
+      // BRIGHT LAB LIGHTING
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);  // White ambient, brighter
+scene.add(ambientLight);
+
+const mainLight = new THREE.DirectionalLight(0xffffff, 2.2);  // Much stronger
+mainLight.position.set(5, 10, 4);
+mainLight.castShadow = true;
+mainLight.shadow.mapSize.width = 1024;
+mainLight.shadow.mapSize.height = 1024;
+scene.add(mainLight);
+
+const fillLight = new THREE.PointLight(0xffcc88, 1.0);  // Warmer, brighter
+fillLight.position.set(2, 4, 2);
+scene.add(fillLight);
+
+const rimLight = new THREE.PointLight(0xffaa66, 0.8);  // Brighter rim
+rimLight.position.set(2, 4, -3);
+scene.add(rimLight);
+
+// Extra overhead light
+const overheadLight = new THREE.PointLight(0xffffff, 0.8);
+overheadLight.position.set(0, 6, 0);
+scene.add(overheadLight);
+
+// Fill from below to reduce dark shadows
+const bottomFill = new THREE.PointLight(0xccaa88, 0.5);
+bottomFill.position.set(0, -1, 0);
+scene.add(bottomFill);
+        
+        resetPendulum();
+        updateBobPositionFromAngle();
+        updateDataDisplay();
+        
+        let previousTime = performance.now() / 1000;
+        function animate() {
+            const now = performance.now() / 1000;
+            let dt = Math.min(0.033, now - previousTime);
+            if (dt < 0) dt = 0.016;
+            previousTime = now;
+            updateDroneMovement(dt);
+            if (!isDragging) updatePhysics(dt);
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        setInterval(() => { if (!isDragging) updateDataDisplay(); }, 100);
+    </script>
+</body>
+</html>
